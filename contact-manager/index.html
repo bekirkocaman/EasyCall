@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kolay Arama - Kişi Yönetim Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a12;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 24px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .deploy-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .deploy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.35);
+        }
+
+        .deploy-btn:active { transform: translateY(0); }
+
+        /* STATUS BAR */
+        .status-bar {
+            display: none;
+            padding: 14px 40px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            animation: slideDown 0.3s ease;
+        }
+
+        .status-bar.success {
+            display: block;
+            background: linear-gradient(90deg, rgba(16,185,129,0.15), rgba(5,150,105,0.15));
+            color: #34d399;
+            border-bottom: 1px solid rgba(16,185,129,0.2);
+        }
+
+        .status-bar.error {
+            display: block;
+            background: linear-gradient(90deg, rgba(239,68,68,0.15), rgba(220,38,38,0.15));
+            color: #f87171;
+            border-bottom: 1px solid rgba(239,68,68,0.2);
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-count {
+            background: rgba(124, 58, 237, 0.2);
+            color: #c084fc;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* CONTACT GRID */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .contact-card {
+            background: linear-gradient(145deg, rgba(30,30,50,0.8), rgba(20,20,35,0.9));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(124, 58, 237, 0.08);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1e1e3a, #2a2a4a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-image .no-image {
+            font-size: 64px;
+            opacity: 0.3;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f0f0f0;
+            margin-bottom: 6px;
+        }
+
+        .card-phone {
+            font-size: 15px;
+            color: #888;
+            margin-bottom: 4px;
+            font-family: 'Inter', monospace;
+        }
+
+        .card-drawable {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 16px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit, .btn-delete {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-edit:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* ADD CARD */
+        .add-card {
+            background: linear-gradient(145deg, rgba(30,30,50,0.4), rgba(20,20,35,0.5));
+            border: 2px dashed rgba(124, 58, 237, 0.25);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 340px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-card:hover {
+            border-color: rgba(124, 58, 237, 0.5);
+            background: linear-gradient(145deg, rgba(40,30,70,0.5), rgba(30,25,55,0.6));
+            transform: translateY(-4px);
+        }
+
+        .add-card .plus {
+            font-size: 56px;
+            color: #7c3aed;
+            margin-bottom: 12px;
+            font-weight: 300;
+        }
+
+        .add-card span {
+            color: #a78bfa;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: linear-gradient(145deg, #1a1a30, #141425);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 36px;
+            width: 90%;
+            max-width: 500px;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            color: #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: #e0e0e0;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: #555;
+        }
+
+        /* IMAGE UPLOAD */
+        .image-upload {
+            width: 100%;
+            height: 180px;
+            border: 2px dashed rgba(124, 58, 237, 0.3);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+            position: relative;
+            background: rgba(124, 58, 237, 0.03);
+        }
+
+        .image-upload:hover {
+            border-color: rgba(124, 58, 237, 0.5);
+            background: rgba(124, 58, 237, 0.06);
+        }
+
+        .image-upload.has-image {
+            border-style: solid;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .image-upload img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-upload .upload-text {
+            text-align: center;
+            color: #777;
+        }
+
+        .image-upload .upload-text .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .image-upload input[type="file"] {
+            display: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-save:hover {
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background: rgba(255,255,255,0.05);
+            color: #aaa;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #555;
+        }
+
+        .empty-state .icon { font-size: 64px; margin-bottom: 16px; }
+        .empty-state p { font-size: 16px; }
+
+        /* LOADING SPINNER */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo">📱</div>
+            <div>
+                <h1>KOLAY ARAMA - KİŞİ YÖNETİM PANELİ</h1>
+                <p>Kişileri buradan ekleyin, düzenleyin ve uygulamaya gönderin</p>
+            </div>
+        </div>
+        <button class="deploy-btn" onclick="deploy()">
+            <span>🚀</span> UYGULAMAYA GÖNDER
+        </button>
+    </header>
+
+    <!-- STATUS BAR -->
+    <div id="statusBar" class="status-bar"></div>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="section-title">
+            <span>📋 Kayıtlı Kişiler</span>
+            <span class="contact-count" id="contactCount">0 kişi</span>
+        </div>
+
+        <div class="contact-grid" id="contactGrid">
+            <!-- Manuel kişi kartları buraya gelecek -->
+        </div>
+
+        <!-- TELEFON KİŞİLERİ -->
+        <div class="section-title" style="margin-top: 20px;">
+            <span>📱 Telefondaki Kişiler</span>
+            <span class="contact-count" id="phoneContactCount" style="background: rgba(16,185,129,0.2); color: #34d399;">Yükleniyor...</span>
+            <button onclick="loadPhoneContacts()" style="margin-left:auto; background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); padding:8px 16px; border-radius:10px; cursor:pointer; font-weight:600; font-size:13px;">🔄 Yenile</button>
+        </div>
+        <div class="contact-grid" id="phoneContactGrid">
+            <!-- Telefon kişi kartları buraya gelecek -->
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2 id="modalTitle">Yeni Kişi Ekle</h2>
+
+            <div class="form-group">
+                <label>İsim</label>
+                <input type="text" id="inputName" placeholder="Örn: AHMET AMCA">
+            </div>
+
+            <div class="form-group">
+                <label>Telefon Numarası</label>
+                <input type="tel" id="inputPhone" placeholder="Örn: +905551234567">
+            </div>
+
+            <div class="form-group">
+                <label>Fotoğraf</label>
+                <div class="image-upload" id="imageUpload" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-text">
+                        <span class="icon">📷</span>
+                        <span>Fotoğraf yüklemek için tıklayın</span>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Resim Dosya Adı (otomatik oluşturulur)</label>
+                <input type="text" id="inputImageName" placeholder="Otomatik oluşturulacak...">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-save" id="btnSave" onclick="saveContact()">KAYDET</button>
+                <button class="btn-cancel" onclick="closeModal()">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let contacts = [];
+        let editingId = null;
+        let selectedImageData = null;
+        let selectedImageExt = null;
+
+        // Sayfa yüklenince kişileri getir
+        document.addEventListener('DOMContentLoaded', () => {
+            loadContacts();
+            loadPhoneContacts();
+        });
+
+        async function loadContacts() {
+            try {
+                const res = await fetch('/api/contacts');
+                contacts = await res.json();
+                renderContacts();
+            } catch (e) {
+                showStatus('Kişiler yüklenemedi: ' + e.message, 'error');
+            }
+        }
+
+        // TELEFON KİŞİLERİNİ YÜKLE
+        let phoneContacts = [];
+        async function loadPhoneContacts() {
+            const countEl = document.getElementById('phoneContactCount');
+            countEl.textContent = 'Yükleniyor...';
+            try {
+                const res = await fetch('/api/phone-contacts');
+                phoneContacts = await res.json();
+                renderPhoneContacts();
+                countEl.textContent = phoneContacts.length + ' kişi';
+            } catch (e) {
+                countEl.textContent = 'Hata!';
+            }
+        }
+
+        function renderPhoneContacts() {
+            const grid = document.getElementById('phoneContactGrid');
+            if (phoneContacts.length === 0) {
+                grid.innerHTML = '<div style="color:#555; padding:20px;">Telefon bağlı değil veya fotoğraflı kişi bulunamadı.</div>';
+                return;
+            }
+
+            let html = '';
+            phoneContacts.forEach(c => {
+                html += `
+                    <div class="contact-card" style="border-color: rgba(16,185,129,0.15);">
+                        <div class="card-image">
+                            <img src="/api/phone-photo/${c.id}" onerror="this.outerHTML='<div class=\\'no-image\\'>👤</div>'" />
+                        </div>
+                        <div class="card-body">
+                            <div class="card-name">${escapeHtml(c.name)}</div>
+                            <div class="card-phone">${escapeHtml(c.phone)}</div>
+                            <div class="card-actions" style="flex-wrap: wrap; gap: 8px;">
+                                <button class="btn-edit" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.3);" onclick="importPhoneContact('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}', '${c.id}')">
+                                    📥 Aktar
+                                </button>
+                                <button class="btn-edit" style="background:rgba(239,68,68,0.15); color:#ef4444; border-color:rgba(239,68,68,0.3);" onclick="deletePhoneContact('${c.id}', '${escapeHtml(c.name)}')">
+                                    🗑️ Sil
+                                </button>
+                                <div style="display: flex; gap: 4px; margin-left: auto;">
+                                    <button class="btn-edit" style="padding: 6px 10px; min-width: auto;" onclick="movePhoneContact('${c.id}', 'up')" title="Yukarı Taşı">⬆️</button>
+                                    <button class="btn-edit" style="padding: 6px 10px; min-width: auto;" onclick="movePhoneContact('${c.id}', 'down')" title="Aşağı Taşı">⬇️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        async function importPhoneContact(name, phone, photoId) {
+            // Aktarmadan önce düzenleme penceresini aç
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Kişiyi Düzenle ve Aktar';
+            document.getElementById('inputName').value = name;
+            document.getElementById('inputPhone').value = phone;
+            document.getElementById('inputImageName').value = sanitizeName(name);
+            
+            const uploadDiv = document.getElementById('imageUpload');
+            uploadDiv.innerHTML = `
+                <img src="/api/phone-photo/${photoId}" onerror="this.outerHTML='<div class=\\'upload-text\\'><span class=\\'icon\\'>📷</span><span>Fotoğraf yüklenemedi</span></div>'" />
+                <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+            `;
+            uploadDiv.classList.add('has-image');
+            selectedImageData = null;
+            selectedImageExt = null;
+            
+            // Gizli olarak photoId saklayalım ki kaydederken sunucuya gitsin
+            window.currentImportPhotoId = photoId;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function renderContacts() {
+            const grid = document.getElementById('contactGrid');
+            const count = document.getElementById('contactCount');
+            count.textContent = contacts.length + ' kişi';
+
+            let html = '';
+
+            contacts.forEach(c => {
+                html += `
+                    <div class="contact-card">
+                        <div class="card-image">
+                            <img src="/api/image/${c.imageName}" onerror="this.outerHTML='<div class=\\'no-image\\'>👤</div>'" />
+                        </div>
+                        <div class="card-body">
+                            <div class="card-name">${escapeHtml(c.name)}</div>
+                            <div class="card-phone">${escapeHtml(c.phone)}</div>
+                            <div class="card-drawable">📁 ${c.imageName}</div>
+                            <div class="card-actions" style="flex-wrap: wrap; gap: 8px;">
+                                <button class="btn-edit" onclick="editContact(${c.id})">✏️ Düzenle</button>
+                                <button class="btn-edit" style="background:rgba(239,68,68,0.15); color:#ef4444; border-color:rgba(239,68,68,0.3);" onclick="deleteContact(${c.id}, '${escapeHtml(c.name)}')">🗑️ Sil</button>
+                                <div style="display: flex; gap: 4px; margin-left: auto;">
+                                    <button class="btn-edit" style="padding: 6px 10px; min-width: auto;" onclick="moveContact(${c.id}, 'up')" title="Yukarı Taşı">⬆️</button>
+                                    <button class="btn-edit" style="padding: 6px 10px; min-width: auto;" onclick="moveContact(${c.id}, 'down')" title="Aşağı Taşı">⬇️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // "Yeni Kişi Ekle" kartı
+            html += `
+                <div class="add-card" onclick="openAddModal()">
+                    <div class="plus">+</div>
+                    <span>YENİ KİŞİ EKLE</span>
+                </div>
+            `;
+
+            grid.innerHTML = html;
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Yeni Kişi Ekle';
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputPhone').value = '';
+            document.getElementById('inputImageName').value = '';
+            resetImageUpload();
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function editContact(id) {
+            const contact = contacts.find(c => c.id === id);
+            if (!contact) return;
+
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Kişiyi Düzenle';
+            document.getElementById('inputName').value = contact.name;
+            document.getElementById('inputPhone').value = contact.phone;
+            document.getElementById('inputImageName').value = contact.imageName;
+
+            // Mevcut resmi göster
+            const uploadDiv = document.getElementById('imageUpload');
+            uploadDiv.innerHTML = `
+                <img src="/api/image/${contact.imageName}" onerror="this.outerHTML='<div class=\\'upload-text\\'><span class=\\'icon\\'>📷</span><span>Fotoğraf yüklemek için tıklayın</span></div>'" />
+                <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+            `;
+            uploadDiv.classList.add('has-image');
+            selectedImageData = null;
+            selectedImageExt = null;
+
+            document.getElementById('modal').classList.add('active');
+        }
+
+        async function deletePhoneContact(id, name) {
+            if (!confirm(`DİKKAT: "${name}" adlı kişiyi BAĞLI OLAN TELEFONDAN KALICI OLARAK silmek istediğinize emin misiniz?`)) return;
+            
+            try {
+                const response = await fetch(`/api/phone-contacts/${id}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    showStatus(`🗑️ ${name} telefondan başarıyla silindi!`, 'success');
+                    await loadPhoneContacts();
+                } else {
+                    const errData = await response.json();
+                    showStatus('❌ Silme başarısız: ' + (errData.error || ''), 'error');
+                }
+            } catch (e) {
+                showStatus('❌ Hata: ' + e.message, 'error');
+            }
+        }
+
+        async function movePhoneContact(id, direction) {
+            try {
+                const response = await fetch(`/api/phone-contacts/${id}/move`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ direction })
+                });
+                if (response.ok) {
+                    await loadPhoneContacts();
+                }
+            } catch (e) {
+                showStatus('❌ Sıralama hatası: ' + e.message, 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            editingId = null;
+            selectedImageData = null;
+            selectedImageExt = null;
+        }
+
+        function resetImageUpload() {
+            const uploadDiv = document.getElementById('imageUpload');
+            uploadDiv.innerHTML = `
+                <div class="upload-text">
+                    <span class="icon">📷</span>
+                    <span>Fotoğraf yüklemek için tıklayın</span>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+            `;
+            uploadDiv.classList.remove('has-image');
+            selectedImageData = null;
+            selectedImageExt = null;
+        }
+
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            selectedImageExt = ext;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result.split(',')[1];
+                selectedImageData = base64;
+
+                const uploadDiv = document.getElementById('imageUpload');
+                uploadDiv.innerHTML = `
+                    <img src="${e.target.result}" />
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+                `;
+                uploadDiv.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+
+            // İsimden otomatik dosya adı oluştur
+            const nameInput = document.getElementById('inputName').value;
+            if (nameInput && !document.getElementById('inputImageName').value) {
+                document.getElementById('inputImageName').value = sanitizeName(nameInput);
+            }
+        }
+
+        // İsim değişince otomatik dosya adı güncelle
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('inputName').addEventListener('input', function() {
+                if (!editingId) {
+                    document.getElementById('inputImageName').value = sanitizeName(this.value);
+                }
+            });
+        });
+
+        function sanitizeName(name) {
+            const map = { 'ç': 'c', 'ş': 's', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ü': 'u',
+                          'Ç': 'c', 'Ş': 's', 'Ğ': 'g', 'İ': 'i', 'Ö': 'o', 'Ü': 'u' };
+            return name.toLowerCase()
+                .replace(/[çşğıöüÇŞĞİÖÜ]/g, c => map[c] || c)
+                .replace(/[^a-z0-9]/g, '')
+                .substring(0, 30) || 'kisi';
+        }
+
+        async function saveContact() {
+            const name = document.getElementById('inputName').value.trim();
+            const phone = document.getElementById('inputPhone').value.trim();
+            const imageName = document.getElementById('inputImageName').value.trim();
+
+            if (!name) { alert('Lütfen bir isim girin!'); return; }
+            if (!phone) { alert('Lütfen bir telefon numarası girin!'); return; }
+
+            const body = { name, phone, imageName: imageName || sanitizeName(name) };
+            if (selectedImageData) {
+                body.imageData = selectedImageData;
+                body.imageExt = selectedImageExt;
+            } else if (window.currentImportPhotoId) {
+                body.photoId = window.currentImportPhotoId;
+            }
+
+            try {
+                if (editingId) {
+                    await fetch(`/api/contacts/${editingId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+                    showStatus(`✅ ${name} başarıyla güncellendi!`, 'success');
+                } else {
+                    if (!selectedImageData && !window.currentImportPhotoId) {
+                        alert('Lütfen bir fotoğraf seçin!');
+                        return;
+                    }
+                    
+                    // If it has photoId, it means we are importing
+                    if (window.currentImportPhotoId && !selectedImageData) {
+                        const response = await fetch('/api/import-phone-contact', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(body)
+                        });
+                        if (!response.ok) {
+                            const errData = await response.json();
+                            throw new Error(errData.error || 'Aktarma başarısız');
+                        }
+                    } else {
+                        const response = await fetch('/api/contacts', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(body)
+                        });
+                        if (!response.ok) {
+                            throw new Error('Kaydetme başarısız');
+                        }
+                    }
+                    
+                    showStatus(`✅ ${name} başarıyla eklendi!`, 'success');
+                }
+
+                closeModal();
+                window.currentImportPhotoId = null;
+                await loadContacts();
+            } catch (e) {
+                showStatus('❌ Hata: ' + e.message, 'error');
+            }
+        }
+
+        async function moveContact(id, direction) {
+            try {
+                const response = await fetch(`/api/contacts/${id}/move`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ direction })
+                });
+                if (response.ok) {
+                    await loadContacts();
+                }
+            } catch (e) {
+                showStatus('❌ Sıralama hatası: ' + e.message, 'error');
+            }
+        }
+
+        async function deleteContact(id, name) {
+            if (!confirm(`"${name}" kişisini silmek istediğinize emin misiniz?`)) return;
+
+            try {
+                await fetch(`/api/contacts/${id}`, { method: 'DELETE' });
+                showStatus(`🗑️ ${name} silindi!`, 'success');
+                await loadContacts();
+            } catch (e) {
+                showStatus('❌ Hata: ' + e.message, 'error');
+            }
+        }
+
+        async function deploy() {
+            const btn = document.querySelector('.deploy-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner"></div> GÖNDERİLİYOR...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/deploy', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    showStatus('🚀 ' + data.message, 'success');
+                } else {
+                    showStatus('❌ ' + data.message, 'error');
+                }
+            } catch (e) {
+                showStatus('❌ Bağlantı hatası: ' + e.message, 'error');
+            }
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        function showStatus(message, type) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = message;
+            bar.className = 'status-bar ' + type;
+
+            setTimeout(() => {
+                bar.className = 'status-bar';
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

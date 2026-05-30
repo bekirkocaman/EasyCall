@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+contact-manager/node_modules/
+contact-manager/photos/
+
+# Contact manager data (user-specific)
+contact-manager/contacts.json
+contact-manager/phone_sort.json
+
+# Drawable images (user-specific contact photos)
+# app/src/main/res/drawable/*.jpg
+
+# Test files
+test.jpg

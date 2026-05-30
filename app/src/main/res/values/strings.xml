@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Kolay Arama</string>
+    <string name="accessibility_service_description">Bu servis WhatsApp üzerinden otomatik görüntülü arama başlatmak için gereklidir.</string>
+</resources>
