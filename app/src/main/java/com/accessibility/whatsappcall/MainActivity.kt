@@ -3,6 +3,7 @@ package com.accessibility.whatsappcall
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.ComponentName
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
@@ -49,11 +50,38 @@ class MainActivity : AppCompatActivity() {
         // Gelen arama intent'ini kontrol et
         handleIncomingIntent(intent)
 
+        // Erişilebilirlik ve Üstte Göster izinlerini kontrol et, yoksa ayarlara yönlendir
+        checkPermissions()
+
         // Otomatik kişiler (rehberden fotoğraflı olanlar)
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
             loadContacts()
         } else {
             requestPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
+    }
+
+    private fun checkPermissions() {
+        // 1. Üzerinde göster izni (Telefon açılınca otomatik başlamak için zorunlu)
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Lütfen otomatik açılma için 'Üstte Göster' izni verin!", Toast.LENGTH_LONG).show()
+            val intent = Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            startActivity(intent)
+            return
+        }
+
+        // 1.5 Otomatik Başlatma izni (Xiaomi vb. için tek seferlik)
+        requestAutoStartPermission()
+
+        // 2. Erişilebilirlik izni
+        val enabledServices = android.provider.Settings.Secure.getString(
+            contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: ""
+        if (!enabledServices.contains(packageName)) {
+            Toast.makeText(this, "Lütfen EasyCall için Erişilebilirlik iznini açın!", Toast.LENGTH_LONG).show()
+            val intent = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            startActivity(intent)
         }
     }
 
@@ -286,5 +314,35 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, "WhatsApp bulunamadı!", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun requestAutoStartPermission() {
+        val prefs = getSharedPreferences("EasyCallPrefs", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("autostart_requested", false)) return
+
+        val manufacturer = android.os.Build.MANUFACTURER.lowercase()
+        val intent = Intent()
+        try {
+            when {
+                manufacturer.contains("xiaomi") || manufacturer.contains("redmi") || manufacturer.contains("poco") -> 
+                    intent.component = ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+                manufacturer.contains("oppo") -> 
+                    intent.component = ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")
+                manufacturer.contains("vivo") -> 
+                    intent.component = ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")
+                manufacturer.contains("huawei") || manufacturer.contains("honor") -> 
+                    intent.component = ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity")
+                manufacturer.contains("samsung") -> 
+                    intent.component = ComponentName("com.samsung.android.sm_cn", "com.samsung.android.sm.ui.ram.AutoRunActivity")
+                else -> return
+            }
+
+            val list = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            if (list.size > 0) {
+                prefs.edit().putBoolean("autostart_requested", true).apply()
+                Toast.makeText(this, "Lütfen EasyCall'un otomatik başlamasına izin verin", Toast.LENGTH_LONG).show()
+                startActivity(intent)
+            }
+        } catch (e: Exception) {}
     }
 }
